@@ -1,0 +1,187 @@
+/*
+ * Tailwind entry file.
+ *
+ * Styling lives in the utility classes inside the HTML. This file only holds:
+ *   1. the design tokens  (colors, fonts, sizes)
+ *   2. the animations     (used as animate-fade-up, animate-flip-up, ...)
+ *   3. a few base rules that utilities cannot express
+ */
+@import "tailwindcss" source(none);
+@source "../**/*.html";
+@source "../send.php";
+
+/* ---------- 1. Design tokens ---------- */
+
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-xs: 421px;
+  --breakpoint-sm: 701px;
+  --breakpoint-md: 961px;
+  --breakpoint-lg: 1101px;
+
+  --color-*: initial;
+  --color-white: #fff;
+  --color-navy: #163950; /* text */
+  --color-deep: #113747; /* dark panels */
+  --color-lagoon: #245769; /* highlight on dark panels */
+  --color-brand: #17587c; /* buttons and links */
+  --color-sky: #eaf3f6;
+  --color-mist: #f1f6f7;
+  --color-muted: #4c626e;
+  --color-line: #cfdde2;
+  --color-gold: #dc8d48;
+  --color-copper: #e8b580;
+  --color-sand: #f6d6ab;
+  --color-cream: #ffe8ca;
+  --color-foam: #dfedf0; /* body text on dark */
+  --color-blush: #faf5ee;
+  --color-sage: #f2f6f3;
+
+  --font-sans: "Inter Tight", Arial, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+
+  --text-hero: clamp(3.65rem, 6.55vw, 7rem);
+  --text-title: clamp(2.8rem, 5.15vw, 5.5rem);
+  --text-heading: clamp(2.65rem, 4.15vw, 4.15rem);
+  --text-section: clamp(2rem, 3.3vw, 3.3rem);
+  --text-card: clamp(1.9rem, 2.45vw, 2.55rem);
+  --tracking-heading: -0.035em;
+
+  --spacing-gutter: clamp(1.25rem, 5vw, 5.5rem);
+  --spacing-edge: max(var(--spacing-gutter), calc((100% - 1280px) / 2)); /* centers content at 1280px */
+  --spacing-section: clamp(2.75rem, 5.2vw, 5.25rem);
+  --spacing-columns: clamp(2rem, 6vw, 6rem);
+  --spacing-inset: clamp(0.5rem, 1.2vw, 1.5rem);
+
+  --shadow-lift: 0 14px 32px -16px rgb(19 56 73 / 0.45);
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---------- 2. Animations ---------- */
+
+/* Set the class [--delay:200ms] on an element to start its entrance later. */
+@theme inline {
+  /* Entrances */
+  --animate-fade-up: fade-up 0.7s var(--ease-soft) var(--delay, 0ms) backwards;
+  --animate-slide-right: slide-right 0.8s var(--ease-soft) var(--delay, 0ms) backwards;
+  --animate-slide-left: slide-left 0.8s var(--ease-soft) var(--delay, 0ms) backwards;
+  --animate-zoom-in: zoom-in 0.6s var(--ease-soft) var(--delay, 0ms) backwards;
+  --animate-flip-up: flip-up 0.8s var(--ease-soft) var(--delay, 0ms) backwards;
+  --animate-blur-in: blur-in 0.8s ease-out var(--delay, 0ms) backwards;
+  --animate-wipe: wipe 1s var(--ease-soft) var(--delay, 0ms) backwards;
+  --animate-draw: draw 1.2s ease-in-out 0.3s backwards;
+  --animate-drop-down: drop-down 0.2s var(--ease-soft);
+
+  /* Feedback and decoration */
+  --animate-shine: shine 0.7s ease-out;
+  --animate-wiggle: wiggle 0.6s ease-in-out;
+  --animate-zoom-slow: zoom-slow 9s ease-out both;
+  --animate-drift: drift 12s ease-in-out infinite alternate;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(28px); }
+  }
+  @keyframes slide-right {
+    from { opacity: 0; transform: translateX(-48px); }
+  }
+  @keyframes slide-left {
+    from { opacity: 0; transform: translateX(48px); }
+  }
+  @keyframes zoom-in {
+    from { opacity: 0; transform: scale(0.88); }
+  }
+  @keyframes flip-up {
+    from { opacity: 0; transform: perspective(900px) rotateX(-28deg) translateY(40px); }
+    to { transform: perspective(900px) rotateX(0) translateY(0); }
+  }
+  @keyframes blur-in {
+    from { opacity: 0; filter: blur(12px); }
+  }
+  @keyframes wipe {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+  }
+  @keyframes draw {
+    from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  }
+  @keyframes drop-down {
+    from { opacity: 0; transform: translateY(-8px); }
+  }
+  @keyframes shine {
+    to { transform: translateX(200%); }
+  }
+  @keyframes wiggle {
+    20%, 60% { transform: rotate(-14deg); }
+    40%, 80% { transform: rotate(14deg); }
+  }
+  @keyframes zoom-slow {
+    from { transform: scale(1.1); }
+    to { transform: scale(1); }
+  }
+  @keyframes drift {
+    to { transform: translate(-6%, -8%) scale(1.06); }
+  }
+}
+
+/* "shown:" styles an element once main.js has seen it scroll into view. */
+@custom-variant shown (&[data-reveal="shown"]);
+
+/* ---------- 3. Base rules ---------- */
+
+@layer base {
+  html {
+    interpolate-size: allow-keywords; /* lets FAQ answers animate to their natural height */
+    scroll-behavior: smooth;
+    scroll-padding-top: 1.5rem;
+  }
+  a {
+    text-underline-offset: 0.22em;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    line-height: 1.04;
+  }
+  button, summary {
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  :focus-visible {
+    outline: 3px solid #b65915;
+    outline-offset: 4px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-sand);
+  }
+
+  /* main.js marks off-screen elements as waiting, so pages stay readable without it. */
+  @media screen {
+    [data-reveal="waiting"] { opacity: 0; }
+  }
+
+  /* The thin line at the top that fills as the visitor scrolls. */
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      animation: scroll-progress linear;
+      animation-timeline: scroll();
+    }
+    @keyframes scroll-progress {
+      to { transform: scaleX(1); }
+    }
+  }
+}
+
+/* Soft cross-fade between pages. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
+}
